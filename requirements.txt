@@ -1,0 +1,10 @@
+langchain
+langgraph
+langchain-groq
+pandas
+matplotlib
+seaborn
+streamlit
+python-dotenv
+scikit-learn
+fpdf
