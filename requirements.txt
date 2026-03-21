@@ -1,10 +1,15 @@
 langchain
 langgraph
 langchain-groq
+langchain-community
 pandas
 matplotlib
 seaborn
-streamlit
 python-dotenv
 scikit-learn
 fpdf
+fastapi
+uvicorn[standard]
+python-multipart
+chromadb
+sentence-transformers

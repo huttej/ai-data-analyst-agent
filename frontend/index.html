@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Data Analyst Agent</title>
+    <meta name="description" content="Automated data analysis powered by AI. Upload a CSV dataset and get instant insights, visualizations, and ML predictions.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/styles.css">
+</head>
+<body>
+
+    <!-- ─── Header ─────────────────────────────────────────────────────────── -->
+    <header class="main-header">
+        <div class="header-glow"></div>
+        <h1 id="app-title">🤖 AI Data Analyst Agent</h1>
+        <p class="subtitle">Upload a dataset and let the AI agent inspect, clean, analyze, visualize, and generate insights automatically.</p>
+        <div class="pipeline-steps">
+            <span class="pipeline-step">📋 Inspect</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step">🧹 Clean</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step">📊 EDA</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step">📈 Visualize</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step">💡 Insights</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step">🧠 RAG Chat</span>
+        </div>
+    </header>
+
+    <!-- ─── Upload Section ─────────────────────────────────────────────────── -->
+    <section class="upload-section" id="upload-section">
+        <div class="upload-zone" id="upload-zone">
+            <div class="upload-icon">📂</div>
+            <h2>Drop your CSV file here</h2>
+            <p>or click to browse files</p>
+            <input type="file" id="file-input" accept=".csv" hidden>
+            <div class="upload-actions">
+                <button class="btn btn-primary" id="browse-btn" onclick="document.getElementById('file-input').click()">
+                    📁 Browse Files
+                </button>
+                <button class="btn btn-secondary" id="sample-btn">
+                    📂 Use Sample Dataset
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── Loading Overlay ────────────────────────────────────────────────── -->
+    <div class="loading-overlay" id="loading-overlay" style="display:none;">
+        <div class="loading-card">
+            <div class="spinner"></div>
+            <h3>🤖 AI Agent Analyzing...</h3>
+            <p id="loading-text">Starting pipeline...</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Results Container ──────────────────────────────────────────────── -->
+    <main class="results-container" id="results-container" style="display:none;">
+
+        <!-- ─── Metrics Dashboard ──────────────────────────────────────────── -->
+        <section class="section" id="metrics-section">
+            <h2 class="section-header">📋 Dataset Overview</h2>
+            <div class="metrics-grid">
+                <div class="metric-card" id="metric-rows">
+                    <div class="metric-value">-</div>
+                    <div class="metric-label">Rows</div>
+                </div>
+                <div class="metric-card" id="metric-cols">
+                    <div class="metric-value">-</div>
+                    <div class="metric-label">Columns</div>
+                </div>
+                <div class="metric-card" id="metric-missing">
+                    <div class="metric-value">-</div>
+                    <div class="metric-label">Missing Values</div>
+                </div>
+                <div class="metric-card" id="metric-duplicates">
+                    <div class="metric-value">-</div>
+                    <div class="metric-label">Duplicates</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Data Preview ───────────────────────────────────────────────── -->
+        <section class="section" id="preview-section">
+            <h2 class="section-header">🔍 Data Preview</h2>
+            <div class="table-container">
+                <table id="preview-table">
+                    <thead id="preview-thead"></thead>
+                    <tbody id="preview-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ─── Inspection Details ─────────────────────────────────────────── -->
+        <section class="section" id="inspection-section">
+            <h2 class="section-header">🔍 Dataset Inspection</h2>
+            <div class="two-col-grid">
+                <div class="glass-card" id="inspection-overview"></div>
+                <div class="glass-card" id="inspection-columns"></div>
+            </div>
+        </section>
+
+        <!-- ─── EDA Results ────────────────────────────────────────────────── -->
+        <section class="section" id="eda-section">
+            <h2 class="section-header">📊 Exploratory Data Analysis</h2>
+            <div class="glass-card">
+                <pre id="eda-content" class="code-block"></pre>
+            </div>
+        </section>
+
+        <!-- ─── Charts ─────────────────────────────────────────────────────── -->
+        <section class="section" id="charts-section">
+            <h2 class="section-header">📈 Visualizations</h2>
+
+            <div id="histograms-container">
+                <h3 class="chart-subtitle">📊 Histograms</h3>
+                <div class="charts-grid" id="histograms-grid"></div>
+            </div>
+
+            <div id="heatmap-container" style="display:none;">
+                <h3 class="chart-subtitle">🌡️ Correlation Heatmap</h3>
+                <div class="heatmap-wrapper">
+                    <img id="heatmap-img" alt="Correlation Heatmap">
+                </div>
+            </div>
+
+            <div id="boxplots-container">
+                <h3 class="chart-subtitle">📦 Boxplots</h3>
+                <div class="charts-grid" id="boxplots-grid"></div>
+            </div>
+        </section>
+
+        <!-- ─── AI Insights ────────────────────────────────────────────────── -->
+        <section class="section" id="insights-section">
+            <h2 class="section-header">💡 AI-Generated Insights</h2>
+            <div class="glass-card insights-card">
+                <div id="insights-content"></div>
+            </div>
+        </section>
+
+        <!-- ─── RAG Chat ───────────────────────────────────────────────────── -->
+        <section class="section" id="chat-section">
+            <h2 class="section-header">💬 Chat with Your Dataset <span class="badge">RAG-Powered</span></h2>
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="chat-welcome">
+                        <p>🧠 Ask anything about your dataset. Powered by RAG — the AI retrieves the most relevant data before answering.</p>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chat-input" placeholder="e.g. What factors most affect sales?" autocomplete="off">
+                    <button class="btn btn-primary" id="chat-send-btn">🗣️ Ask</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Auto ML ────────────────────────────────────────────────────── -->
+        <section class="section" id="ml-section">
+            <h2 class="section-header">🤖 Auto ML</h2>
+            <div class="glass-card ml-card">
+                <div class="ml-controls">
+                    <label for="ml-target">Select target column for prediction:</label>
+                    <select id="ml-target" class="select-input"></select>
+                    <button class="btn btn-primary" id="ml-train-btn">🚀 Train Models</button>
+                </div>
+                <div id="ml-results" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- ─── PDF Report ─────────────────────────────────────────────────── -->
+        <section class="section" id="report-section">
+            <h2 class="section-header">📄 Download Report</h2>
+            <div class="glass-card report-card">
+                <p>Generate a comprehensive PDF report with all analysis results, visualizations, and AI insights.</p>
+                <button class="btn btn-primary btn-large" id="report-btn">📥 Generate PDF Report</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ─── Footer ─────────────────────────────────────────────────────────── -->
+    <footer class="app-footer">
+        <p>Powered by <strong>FastAPI</strong> · <strong>LangGraph</strong> · <strong>Groq (Llama 3.3 70B)</strong> · <strong>RAG + ChromaDB</strong></p>
+    </footer>
+
+    <script src="/frontend/app.js"></script>
+</body>
+</html>

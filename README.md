@@ -1,6 +1,6 @@
 # 🤖 AI Data Analyst Agent
 
-An **Automated Data Analyst Agent** powered by **LangGraph** and **Groq (Llama 3.3 70B)** that autonomously inspects, cleans, analyzes, visualizes, and generates insights from any CSV dataset.
+An **Automated Data Analyst Agent** powered by **LangGraph**, **Groq (Llama 3.3 70B)**, and **RAG (Retrieval Augmented Generation)** that autonomously inspects, cleans, analyzes, visualizes, and generates insights from any CSV dataset.
 
 ## ✨ Features
 
@@ -11,7 +11,7 @@ An **Automated Data Analyst Agent** powered by **LangGraph** and **Groq (Llama 3
 | **Exploratory Data Analysis** | Generates descriptive statistics and correlation matrices |
 | **Visualization** | Creates histograms, boxplots, and correlation heatmaps |
 | **AI Insights** | LLM-powered insights generation from your data |
-| **Chat with Dataset** | Ask follow-up questions about your data in natural language |
+| **RAG Chat** | Ask follow-up questions — uses RAG with ChromaDB for accurate, data-grounded answers |
 | **Auto ML** | One-click model training (regression/classification) with performance metrics |
 | **PDF Report** | Download a complete analysis report as PDF |
 
@@ -34,18 +34,18 @@ GROQ_API_KEY=your_actual_api_key_here
 ### 3. Run the App
 
 ```bash
-streamlit run app/frontend.py
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Open [http://localhost:8501](http://localhost:8501) in your browser.
+Open [http://localhost:8000](http://localhost:8000) in your browser.
 
 ## 📁 Project Structure
 
 ```
 ai-data-analyst-agent/
 ├── app/
-│   ├── frontend.py          # Streamlit UI
-│   └── api.py               # Backend API layer
+│   ├── main.py              # FastAPI application & endpoints
+│   └── api.py               # Core analysis & chat functions
 ├── agents/
 │   ├── analyst_graph.py     # LangGraph state graph
 │   └── nodes.py             # Graph node functions
@@ -55,7 +55,12 @@ ai-data-analyst-agent/
 │   ├── ml_tools.py          # Auto ML training
 │   └── report_tools.py      # PDF report generation
 ├── utils/
-│   └── llm.py               # LLM initialization
+│   ├── llm.py               # LLM initialization (Groq)
+│   └── rag.py               # RAG pipeline (ChromaDB + embeddings)
+├── frontend/
+│   ├── index.html           # Single-page application
+│   ├── styles.css           # Premium dark theme
+│   └── app.js               # Frontend logic
 ├── data/
 │   └── sample_dataset.csv   # Example dataset
 ├── outputs/
@@ -79,14 +84,39 @@ User uploads CSV
   Generate Charts
        ↓
 LLM Generates Insights
+       ↓
+  RAG Index Built → Chat Ready
 ```
+
+## 🧠 RAG Architecture
+
+The chat feature uses **Retrieval Augmented Generation (RAG)**:
+
+1. **Document Creation** — Each dataset row, schema, and statistics are converted to text documents
+2. **Embedding** — Documents are embedded using `sentence-transformers` (all-MiniLM-L6-v2)
+3. **Vector Store** — Embeddings are stored in an in-memory ChromaDB collection
+4. **Retrieval** — User questions are embedded and matched against stored documents
+5. **Generation** — Retrieved context is fed to the LLM (Groq/Llama 3.3) for answer generation
 
 ## 🛠️ Tech Stack
 
+- **FastAPI** — Backend REST API
 - **LangGraph** — Agent orchestration
 - **LangChain + Groq** — LLM integration (Llama 3.3 70B)
+- **ChromaDB + Sentence-Transformers** — RAG vector search
 - **Pandas** — Data manipulation
 - **Matplotlib / Seaborn** — Visualization
 - **Scikit-learn** — Auto ML
-- **Streamlit** — Web UI
 - **FPDF** — PDF report generation
+- **HTML / CSS / JavaScript** — Premium frontend UI
+
+## 📡 API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/` | Serve frontend |
+| `POST` | `/api/upload` | Upload CSV & run analysis |
+| `POST` | `/api/chat` | RAG-based Q&A |
+| `POST` | `/api/train` | Auto ML training |
+| `POST` | `/api/report` | Generate PDF report |
+| `GET` | `/charts/{file}` | Serve chart images |
